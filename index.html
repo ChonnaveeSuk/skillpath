@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SkillPath — เส้นทางทักษะ | ต้นแบบ (4WARDERS)</title>
+<meta name="description" content="ต้นแบบ AI ที่แปลรายวิชาในหลักสูตรให้เป็นภาษาที่ตลาดงานเข้าใจ · Generation Thailand Hackathon 2026 โจทย์ที่ 1">
+<meta property="og:title" content="SkillPath — เส้นทางทักษะ">
+<meta property="og:description" content="AI ที่แปลสิ่งที่คุณเรียนให้เป็นภาษาที่ตลาดงานเข้าใจ · ต้นแบบทีม 4WARDERS">
+<meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E7EAEF;
+  --card:#FFFFFF;
+  --ink:#12171F;
+  --muted:#69737F;
+  --rule:#D4DAE2;
+  --accent:#2E2AD6;
+  --accent-soft:#E8E7FB;
+  --rust:#A6401C;
+  --rust-soft:#F7E9E3;
+  --ok:#1D6A4F;
+  --shadow:0 1px 2px rgba(18,23,31,.06), 0 8px 24px rgba(18,23,31,.06);
+  --topbar-h:53px;
+  --corpus-h:74px;
+  --head-h:127px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"IBM Plex Sans Thai",system-ui,sans-serif;
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+h1,h2,h3,.display{font-family:"Bai Jamjuree","IBM Plex Sans Thai",sans-serif;letter-spacing:-.01em;margin:0}
+
+/* ---------- shell ---------- */
+.topbar{
+  border-bottom:1px solid var(--rule);
+  background:var(--paper);
+  position:sticky;top:0;z-index:30;
+}
+.topbar-in{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-family:"Bai Jamjuree",sans-serif;font-weight:700;font-size:16px;letter-spacing:-.02em}
+.brand span{color:var(--accent)}
+.tag{
+  font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:600;
+  border:1px solid var(--rule);border-radius:3px;padding:3px 7px;color:var(--muted);
+  font-family:"IBM Plex Mono",monospace;
+}
+.who{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.who b{color:var(--ink);font-weight:600}
+
+/* ---------- corpus band: the thesis ---------- */
+.corpus{
+  border-bottom:1px solid var(--rule);background:var(--paper);
+  position:sticky;top:var(--topbar-h);z-index:25;
+}
+.corpus-in{
+  max-width:1180px;margin:0 auto;padding:14px 20px;
+  display:flex;align-items:center;gap:18px;
+}
+.corpus .n{
+  font-family:"Bai Jamjuree",sans-serif;font-weight:700;
+  font-size:38px;line-height:1;letter-spacing:-.035em;
+  font-variant-numeric:tabular-nums;flex:none;
+}
+.corpus .lbl{font-size:12.5px;color:var(--muted);max-width:78ch;line-height:1.45}
+.corpus .lbl b{color:var(--ink);font-weight:600}
+
+/* ---------- split pane (LinkedIn Jobs layout) ---------- */
+.split{
+  max-width:1180px;margin:0 auto;padding:0 20px;
+  display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:20px;
+  align-items:start;
+}
+
+/* left: scrollable role list */
+.pane-list{
+  height:calc(100vh - var(--head-h));
+  overflow-y:auto;overscroll-behavior:contain;
+  padding:16px 4px 40px 0;
+  scrollbar-width:thin;
+}
+.listhead{padding-bottom:12px}
+.listhead .listcount{display:block;padding-bottom:8px}
+.listcount{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:5px;overflow:hidden;background:var(--card)}
+.seg button{
+  appearance:none;border:0;background:transparent;cursor:pointer;
+  font-family:inherit;font-size:12.5px;padding:6px 12px;color:var(--muted);
+}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:600}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+.rolelist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rolecard{
+  display:block;width:100%;text-align:left;cursor:pointer;font-family:inherit;color:inherit;
+  background:var(--card);border:1px solid var(--rule);border-left:3px solid transparent;
+  border-radius:7px;padding:14px 16px;
+  transition:border-color .12s ease,box-shadow .12s ease,transform .12s ease;
+}
+.rolecard:hover{border-color:#B9C2CE;border-left-color:#B9C2CE;box-shadow:var(--shadow)}
+.rolecard:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.rolecard[aria-selected="true"]{
+  border-color:var(--accent);border-left-color:var(--accent);
+  box-shadow:0 1px 2px rgba(46,42,214,.10), 0 8px 20px rgba(46,42,214,.10);
+}
+.rolecard[aria-selected="true"] .rolename{color:var(--accent)}
+.rolename{font-family:"Bai Jamjuree",sans-serif;font-weight:600;font-size:16px;display:block}
+.rolemeta{font-size:12px;color:var(--muted);margin-top:2px;display:block}
+.covbar{display:flex;align-items:center;gap:9px;margin-top:11px}
+.covtrack{flex:1;height:5px;background:#E1E6ED;border-radius:99px;overflow:hidden}
+.covfill{display:block;height:100%;background:var(--accent);border-radius:99px}
+.covnum{
+  font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;
+  font-variant-numeric:tabular-nums;flex:none;
+}
+.covword{font-size:10.5px;color:var(--muted);letter-spacing:.03em;flex:none}
+.listfoot{font-size:11.5px;color:var(--muted);padding:18px 2px 0;border-top:1px solid var(--rule);margin-top:16px}
+
+/* right: sticky detail pane */
+.pane-detail{
+  position:sticky;top:var(--head-h);
+  height:calc(100vh - var(--head-h));
+  overflow-y:auto;overscroll-behavior:contain;
+  background:var(--card);border:1px solid var(--rule);border-radius:9px;
+  margin:16px 0 24px;box-shadow:var(--shadow);
+  scrollbar-width:thin;
+}
+.detail-back{display:none}
+.dpad{padding:0 24px 28px}
+
+.rolehead{
+  position:sticky;top:0;z-index:5;background:var(--card);
+  padding:22px 24px 16px;border-bottom:1px solid var(--rule);
+}
+.rolehead h1{font-size:26px;font-weight:700;letter-spacing:-.03em}
+.rolehead .sub{font-size:13px;color:var(--muted);margin-top:5px}
+.headrow{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.headrow .cta{margin-left:auto}
+
+.cta{
+  cursor:pointer;padding:11px 20px;
+  background:var(--ink);color:#fff;border:0;border-radius:99px;
+  font-family:"Bai Jamjuree",sans-serif;font-weight:600;font-size:14px;white-space:nowrap;
+}
+.cta:hover{background:var(--accent)}
+.cta:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.levelrow{display:flex;align-items:baseline;gap:10px;padding:18px 0 4px;flex-wrap:wrap}
+.sortlbl{font-size:12px;color:var(--muted)}
+
+/* ---------- skill table ---------- */
+.tblhead{
+  display:grid;grid-template-columns:1fr 108px 146px;gap:14px;
+  padding:14px 2px 8px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--muted);font-family:"IBM Plex Mono",monospace;border-bottom:1px solid var(--rule);
+}
+.skillrow{
+  display:grid;grid-template-columns:1fr 108px 146px;gap:6px 14px;align-items:center;
+  width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--rule);
+  padding:13px 2px;cursor:pointer;font-family:inherit;color:inherit;transition:background .12s ease;
+}
+.skillrow:hover{background:#F4F6F9}
+.skillrow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.sk{font-weight:500;font-size:15px}
+.sknote{font-size:12px;color:var(--muted);grid-column:1}
+
+/* signature: tally evidence bar */
+.tally{display:flex;align-items:flex-end;gap:2px;height:20px}
+.tally i{display:block;width:2px;background:var(--accent);border-radius:1px;opacity:.85}
+.tallynum{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);margin-top:3px}
+.tallywrap{grid-row:1 / span 2;grid-column:2}
+
+.state{grid-row:1 / span 2;grid-column:3;display:flex;align-items:center;gap:7px;font-size:12.5px}
+.glyph{width:11px;height:11px;flex:none;border-radius:2px}
+.g-covered{background:var(--ink)}
+.aliaschip{font-style:normal;font-size:11px;padding:1px 6px;border-radius:3px;background:#FFF3D6;color:#8A5A00;border:1px solid #E7C77A;white-space:nowrap}
+.aliasbox{margin:10px 0 2px;padding:9px 11px;border-radius:6px;background:#FFF9EC;border:1px solid #E7C77A;font-size:13px;line-height:1.5;color:#5C4200}
+.aliasbox b{color:#8A5A00}
+.g-hidden{background:var(--ink);box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--accent)}
+.g-progress{background:linear-gradient(90deg,var(--ink) 50%,transparent 50%);border:1px solid var(--ink)}
+.g-available{background:transparent;border:1.5px solid var(--accent)}
+.g-none{background:var(--rust);transform:rotate(45deg);border-radius:1px}
+.state small{display:block;color:var(--muted);font-size:11px;line-height:1.35}
+
+/* ---------- below-threshold refusal ---------- */
+.noev{
+  border:1px solid var(--rule);border-left:3px solid var(--rust);
+  background:#F4F6F9;border-radius:7px;padding:20px 22px;margin-top:22px;
+}
+.noev .nn{
+  font-family:"Bai Jamjuree",sans-serif;font-weight:700;font-size:34px;line-height:1;
+  letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--rust);
+}
+.noev p{margin:9px 0 0;font-size:13.5px;color:#39424D;max-width:52ch}
+.noev .nearby{margin-top:16px;padding-top:14px;border-top:1px dashed var(--rule);font-size:12.5px;color:var(--muted)}
+.jump{
+  appearance:none;background:var(--card);border:1px solid var(--rule);border-radius:99px;
+  padding:5px 13px;margin:6px 6px 0 0;cursor:pointer;font-family:inherit;font-size:12.5px;color:var(--ink);
+}
+.jump:hover{border-color:var(--accent);color:var(--accent)}
+.jump:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- plan screen styles ---------- */
+.planwrap{max-width:820px;margin:0 auto;padding:0 20px 80px}
+.back{
+  appearance:none;background:transparent;border:0;cursor:pointer;font-family:"IBM Plex Mono",monospace;
+  font-size:12px;color:var(--muted);padding:22px 0 4px;letter-spacing:.02em;
+}
+.back:hover{color:var(--accent)}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.planhead{padding:8px 0 6px}
+.planhead h2{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.planhead p{font-size:13px;color:var(--muted);margin:6px 0 0;max-width:62ch}
+/* --- route meter: one bar, the whole distance --- */
+.meterwrap{margin-top:22px}
+.meterbar{
+  display:flex;height:13px;border-radius:99px;overflow:hidden;
+  border:1px solid var(--rule);background:var(--card);
+}
+.meterbar .m{display:block;height:100%}
+.m-done{background:var(--ink)}
+.m-now{background:repeating-linear-gradient(135deg,var(--ink) 0 3px,#5A6472 3px 6px)}
+.m-next{background:var(--accent)}
+.m-out{background:#9A97EC}
+.m-opt{background:#CFD6DF}
+.m-stuck{background:repeating-linear-gradient(135deg,var(--rust) 0 3px,#D9A995 3px 6px)}
+.meterkeys{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:11px;font-size:11.5px;color:var(--muted)}
+.meterkeys span{display:flex;align-items:center;gap:6px}
+.meterkeys .k{width:10px;height:10px;border-radius:2px;flex:none;border:1px solid rgba(18,23,31,.10)}
+.meterline{font-size:13px;color:#39424D;margin:14px 0 0;max-width:62ch;line-height:1.6}
+.meterline b{font-weight:600}
+
+/* --- the spine --- */
+.route{list-style:none;margin:34px 0 0;padding:0}
+.stage{position:relative;padding:0 0 34px 26px;border-left:2px solid var(--rule)}
+.stage:last-child{padding-bottom:6px}
+.stage .node{
+  position:absolute;left:-8px;top:3px;width:14px;height:14px;border-radius:50%;
+  background:var(--paper);border:2px solid var(--rule);
+}
+.stage.s-done,.stage.s-now{border-left-color:var(--ink)}
+.stage.s-next{border-left-color:var(--accent)}
+.stage.s-out{border-left-style:dashed;border-left-color:var(--accent)}
+.stage.s-stuck{border-left-color:transparent}
+.s-done .node{background:var(--ink);border-color:var(--ink)}
+.s-now  .node{background:linear-gradient(90deg,var(--ink) 50%,var(--paper) 50%);border-color:var(--ink)}
+.s-next .node{border-color:var(--accent)}
+.s-out  .node{border-color:var(--accent);border-style:dashed}
+.s-stuck .node{background:var(--rust);border-color:var(--rust)}
+.stagehead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.stagehead h3{font-size:17px;font-weight:600;letter-spacing:-.02em}
+.stagepct{
+  margin-left:auto;font-size:11.5px;color:var(--muted);
+  border:1px solid var(--rule);border-radius:99px;padding:2px 10px;background:var(--card);white-space:nowrap;
+}
+.stagesub{font-size:12.5px;color:var(--muted);margin:5px 0 0;max-width:58ch}
+.stagesub b{color:var(--ink);font-weight:600}
+
+/* --- a course you already took --- */
+.crow{
+  background:var(--card);border:1px solid var(--rule);border-radius:7px;
+  padding:12px 15px;margin-top:10px;
+}
+.crow.t-done{border-left:3px solid var(--ink)}
+.crow.t-now{border-left:3px dashed var(--ink)}
+.ctop{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cname{font-family:"Bai Jamjuree",sans-serif;font-weight:600;font-size:14.5px}
+.cwhen{
+  margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:11px;
+  color:var(--muted);white-space:nowrap;
+}
+.cskills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.skchip{
+  appearance:none;cursor:pointer;font-family:inherit;font-size:12.5px;color:var(--ink);
+  background:#F4F6F9;border:1px solid var(--rule);border-radius:99px;padding:4px 11px;
+}
+.skchip .mono{color:var(--muted);font-size:11.5px;margin-left:3px}
+.skchip:hover{border-color:var(--accent);color:var(--accent)}
+.skchip:hover .mono{color:var(--accent)}
+.skchip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.skchip.quiet{background:transparent;font-size:12px;padding:3px 9px}
+.skchip .part{
+  font-size:10px;color:var(--rust);background:var(--rust-soft);
+  border-radius:99px;padding:1px 6px;margin-left:6px;
+}
+.optnote{font-size:12px;color:var(--muted);margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+.sec{margin-top:30px}
+.seclbl{
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);padding-bottom:8px;border-bottom:1px solid var(--ink);display:block;
+}
+.item{
+  background:var(--card);border:1px solid var(--rule);border-radius:7px;
+  padding:16px 18px;margin-top:12px;box-shadow:var(--shadow);
+}
+.item.alert{border-left:3px solid var(--rust)}
+.item.hard{border-left:3px solid var(--ink);background:#F4F6F9;box-shadow:none}
+.itemtop{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--accent);font-weight:600}
+.itemname{font-family:"Bai Jamjuree",sans-serif;font-weight:600;font-size:16px}
+.chip{
+  margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:11px;
+  border:1px solid var(--rule);border-radius:99px;padding:2px 9px;color:var(--muted);white-space:nowrap;
+}
+.item p{margin:9px 0 0;font-size:13.5px;color:#39424D}
+.item .why{font-size:12.5px;color:var(--muted);margin-top:7px}
+.act{
+  margin-top:11px;padding-top:11px;border-top:1px dashed var(--rule);
+  font-size:13.5px;display:flex;gap:9px;align-items:baseline;
+}
+.act b{font-family:"Bai Jamjuree",sans-serif;font-weight:600;white-space:nowrap}
+.evlink{
+  appearance:none;background:transparent;border:0;padding:0;margin-top:9px;cursor:pointer;
+  font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--accent);
+  text-decoration:underline;text-underline-offset:3px;
+}
+.evlink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.empty{font-size:13px;color:var(--muted);padding:16px 2px 0}
+
+/* ---------- evidence drawer ---------- */
+.scrim{
+  position:fixed;inset:0;background:rgba(18,23,31,.42);z-index:40;
+  opacity:0;pointer-events:none;transition:opacity .2s ease;
+}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;right:0;height:100%;width:min(470px,100%);
+  background:var(--card);z-index:50;box-shadow:-12px 0 40px rgba(18,23,31,.16);
+  transform:translateX(100%);transition:transform .24s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;
+}
+.drawer.open{transform:translateX(0)}
+.dhead{padding:20px 22px 16px;border-bottom:1px solid var(--rule)}
+.dhead .dsk{font-family:"Bai Jamjuree",sans-serif;font-weight:700;font-size:21px;letter-spacing:-.02em}
+.dhead .dmeta{font-size:12.5px;color:var(--muted);margin-top:5px}
+.dbody{overflow-y:auto;padding:6px 22px 30px;flex:1}
+.dclose{
+  position:absolute;top:16px;right:16px;appearance:none;background:transparent;border:1px solid var(--rule);
+  border-radius:5px;width:30px;height:30px;cursor:pointer;color:var(--muted);font-size:15px;line-height:1;
+}
+.dclose:hover{color:var(--ink);border-color:var(--ink)}
+.dclose:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.post{padding:16px 0;border-bottom:1px solid var(--rule)}
+.postco{font-weight:600;font-size:14px}
+.postmeta{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);margin-top:3px}
+.postq{
+  margin-top:9px;font-size:13.5px;color:#39424D;
+  border-left:2px solid var(--rule);padding-left:11px;
+}
+.postq mark{background:var(--accent-soft);color:var(--ink);padding:0 2px;border-radius:2px}
+.dnone{
+  font-size:14px;color:#39424D;background:#F4F6F9;border-left:3px solid var(--rust);
+  border-radius:6px;padding:16px 18px;margin-top:16px;line-height:1.55;
+}
+.dnone span{display:block;font-size:12.5px;color:var(--muted);margin-top:7px}
+.dnote{
+  font-size:12.5px;color:var(--muted);background:#F4F6F9;border-radius:6px;
+  padding:12px 14px;margin-top:16px;
+}
+
+.foot{margin-top:36px;padding-top:16px;border-top:1px solid var(--rule);font-size:11.5px;color:var(--muted)}
+.hidden{display:none}
+
+/* ---------- narrow: collapse split into list → detail ---------- */
+@media(max-width:900px){
+  .split{grid-template-columns:1fr;gap:0}
+  .pane-list{height:auto;overflow:visible;padding-bottom:20px}
+  .pane-detail{
+    position:static;height:auto;overflow:visible;
+    margin:0 0 40px;border-radius:0;border-left:0;border-right:0;
+    margin-left:-20px;margin-right:-20px;
+  }
+  .rolehead{border-radius:0}
+  .detail-back{
+    display:block;appearance:none;background:transparent;border:0;cursor:pointer;
+    font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);
+    padding:16px 24px 0;
+  }
+  .detail-back:hover{color:var(--accent)}
+  .split.show-detail .pane-list{display:none}
+  .split:not(.show-detail) .pane-detail{display:none}
+  .corpus{position:static}
+  .headrow .cta{margin-left:0;width:100%;margin-top:12px}
+}
+@media(max-width:600px){
+  .tblhead{grid-template-columns:1fr 78px;gap:10px}
+  .tblhead span:nth-child(3){display:none}
+  .skillrow{grid-template-columns:1fr 78px;gap:4px 10px}
+  .state{grid-row:auto;grid-column:1 / -1;margin-top:4px}
+  .tally{height:16px;gap:1px}
+  .tally i{width:2px}
+  .corpus .n{font-size:30px}
+  .corpus-in{flex-direction:column;align-items:flex-start;gap:6px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="howto" style="position:relative;z-index:50;background:#0E1621;color:#fff;padding:11px 20px;font-size:13.5px;line-height:1.55;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;display:flex;gap:16px;align-items:flex-start">
+  <div style="flex:1">
+    <b style="font-size:15px">ต้นแบบ SkillPath</b> — Generation Thailand Hackathon 2026 · โจทย์ที่ 1 · ทีม 4WARDERS<br>
+    <span style="opacity:.85">ลอง: ① เลือกอาชีพทางซ้าย ② กดที่ชื่อทักษะเพื่อดูประกาศงานต้นทาง ③ กด “ดูแผนของฉัน” เพื่อดูเส้นทางรายวิชา ④ ลองกด <b>Solutions Architect</b> — ระบบจะปฏิเสธที่จะให้เปอร์เซ็นต์ เพราะข้อมูลไม่ถึงเกณฑ์</span><br>
+    <span style="opacity:.72;font-size:12.5px">ฝั่งหลักสูตร = เอกสารจริง (วท.บ. วิทยาการคอมพิวเตอร์ ปรับปรุง 2566 มธ.) · ฝั่งประกาศงาน = ชุดข้อมูลตัวอย่างสำหรับสาธิต UI</span>
+  </div>
+  <button onclick="document.getElementById('howto').style.display='none'" style="flex:none;background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:6px;padding:5px 11px;font-size:12px;cursor:pointer;font-family:inherit">ปิด</button>
+</div>
+
+
+<header class="topbar">
+  <div class="topbar-in">
+    <span class="brand">เส้นทาง<span>ทักษะ</span></span>
+    <span class="tag">หลักสูตรจริง · ประกาศงานตัวอย่าง</span>
+    <span class="who">วิทยาการคอมพิวเตอร์ · <b>ชั้นปีที่ 3</b></span>
+  </div>
+</header>
+
+<!-- ============ BROWSE: split pane ============ -->
+<div id="s-browse">
+
+  <div class="corpus">
+    <div class="corpus-in">
+      <div class="n mono">3,180</div>
+      <div class="lbl">ประกาศงานจริงที่วิเคราะห์แล้ว ใน 90 วันล่าสุด — ทุกตัวเลขในหน้านี้<b> กดดูประกาศต้นทางได้</b></div>
+    </div>
+  </div>
+
+  <div class="split" id="split">
+
+    <!-- left column -->
+    <div class="pane-list">
+      <div class="listhead">
+        <span class="listcount" id="listcount">6 ตำแหน่ง</span>
+        <div class="seg" role="group" aria-label="เรียงลำดับตำแหน่งงาน">
+          <button id="sort-fit" aria-pressed="true">ใกล้เคียงกับคุณ</button>
+          <button id="sort-dem" aria-pressed="false">ความต้องการสูงสุด</button>
+        </div>
+      </div>
+      <ul class="rolelist" id="rolelist" role="listbox" aria-label="ตำแหน่งงาน"></ul>
+      <p class="listfoot">ความครอบคลุม คำนวณจากรายวิชาที่คุณเรียนจบและกำลังเรียน ถ่วงน้ำหนักด้วยจำนวนประกาศงานระดับ junior ที่ระบุทักษะนั้น</p>
+    </div>
+
+    <!-- right column -->
+    <div class="pane-detail" id="pane-detail">
+      <button class="detail-back" id="detail-back">← ตำแหน่งงานทั้งหมด</button>
+      <div class="rolehead">
+        <div class="headrow">
+          <div>
+            <h1 id="r-name">Data Engineer</h1>
+            <div class="sub" id="r-sub"></div>
+          </div>
+          <button class="cta" id="to-plan">ดูแผนของฉัน →</button>
+        </div>
+      </div>
+      <div class="dpad">
+        <div class="levelrow">
+          <span class="sortlbl">ระดับตำแหน่ง</span>
+          <div class="seg" role="group" aria-label="ระดับตำแหน่ง">
+            <button id="lv-jr" aria-pressed="true">Junior</button>
+            <button id="lv-sr" aria-pressed="false">Senior</button>
+          </div>
+        </div>
+        <div id="skillzone"></div>
+        <p class="foot"><b>ฝั่งหลักสูตร = เอกสารจริง</b> — หลักสูตร วท.บ. วิทยาการคอมพิวเตอร์ (ปรับปรุง พ.ศ. 2566) คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยธรรมศาสตร์ · รหัสวิชา ชื่อวิชา และถ้อยคำในคำอธิบายรายวิชา ยกมาจากเอกสารต้นฉบับ ไม่ได้แต่งขึ้น<br><b>ฝั่งประกาศงาน = ชุดข้อมูลตัวอย่าง</b> สำหรับสาธิต UI เท่านั้น ยังไม่ใช่ผลจากการวิเคราะห์ประกาศงานจริง</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============ PLAN ============ -->
+<section id="s-plan" class="planwrap hidden">
+  <button class="back" id="back-role">← กลับไปหน้าตำแหน่งงาน</button>
+  <div class="planhead">
+    <h2 id="p-title">เส้นทางสู่ Data Engineer</h2>
+    <p>ตั้งแต่วิชาที่คุณเรียนไปแล้ว จนถึงสิ่งที่ยังปิดไม่ได้ ทุกช่วงถ่วงน้ำหนักด้วยจำนวนประกาศงานที่ระบุทักษะนั้น</p>
+  </div>
+  <div id="routemeter"></div>
+  <div id="planbody"></div>
+  <p class="foot"><b>ฝั่งหลักสูตร = เอกสารจริง</b> — หลักสูตร วท.บ. วิทยาการคอมพิวเตอร์ (ปรับปรุง พ.ศ. 2566) คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยธรรมศาสตร์ · รหัสวิชา ชื่อวิชา และถ้อยคำในคำอธิบายรายวิชา ยกมาจากเอกสารต้นฉบับ ไม่ได้แต่งขึ้น<br><b>ฝั่งประกาศงาน = ชุดข้อมูลตัวอย่าง</b> สำหรับสาธิต UI เท่านั้น ยังไม่ใช่ผลจากการวิเคราะห์ประกาศงานจริง</p>
+</section>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-sk">
+  <button class="dclose" id="dclose" aria-label="ปิด">✕</button>
+  <div class="dhead">
+    <div class="dsk" id="d-sk">SQL</div>
+    <div class="dmeta" id="d-meta">312 จาก 480 ประกาศ · 65%</div>
+  </div>
+  <div class="dbody" id="d-body"></div>
+</aside>
+
+<script>
+/* ============================================================
+   learner profile — ONE state map, shared by every role.
+   §4 of the brief: state = target_role + learner_profile.
+   Switching roles is a re-view over the same profile.
+   ============================================================ */
+const SK={
+ /* ---- เรียนแล้ว (อ้างอิงหลักสูตร วท.บ. วิทยาการคอมพิวเตอร์ มธ. ปรับปรุง 2566) ---- */
+ "SQL":{st:"covered",code:"คพ.251",note:"คพ.251 ระบบฐานข้อมูล 1",
+   alias:"หลักสูตรเขียนว่า “ภาษาสอบถาม / query languages” — คำว่า SQL ไม่ปรากฏในเอกสารหลักสูตรเลยแม้แต่ครั้งเดียว (ค้นทั้ง 162 หน้า)"},
+ "Python":{st:"covered",code:"คพ.103",note:"คพ.103 การโปรแกรมคอมพิวเตอร์เบื้องต้น"},
+ "Python / scripting":{st:"covered",code:"คพ.103",note:"คพ.103 การโปรแกรมคอมพิวเตอร์เบื้องต้น"},
+ "REST API":{st:"covered",code:"คพ.100",note:"คพ.100 การพัฒนาเว็บแอปพลิเคชันเบื้องต้น",
+   alias:"หลักสูตรเขียนว่า “เว็บแอปพลิเคชัน” — คำว่า REST ไม่ปรากฏในเอกสารหลักสูตรเลย"},
+ "OOP / design patterns":{st:"covered",code:"คพ.111",note:"คพ.111 แนวคิดเชิงวัตถุ"},
+ "โครงสร้างข้อมูล / อัลกอริทึม":{st:"covered",code:"คพ.216",note:"คพ.216 โครงสร้างข้อมูลและขั้นตอนวิธี"},
+ "สถิติเชิงพรรณนา":{st:"covered",code:"คพ.240",note:"คพ.240 หลักการวิทยาการข้อมูล"},
+ "คณิตศาสตร์ / สถิติ":{st:"covered",code:"คพ.240",note:"คพ.240 หลักการวิทยาการข้อมูล"},
+ "Networking พื้นฐาน":{st:"covered",code:"คพ.234",note:"คพ.234 เครือข่ายคอมพิวเตอร์และความปลอดภัยทางไซเบอร์"},
+ "Cloud พื้นฐาน":{st:"covered",code:"คพ.232",note:"คพ.232 เทคโนโลยีกลุ่มเมฆเบื้องต้น"},
+
+ /* ---- 🔑 หลักสูตรสอน แต่เอกสารใช้คำอื่น — นักศึกษาจึงไม่รู้ว่าตัวเองมี ---- */
+ "Git / version control":{st:"hidden",code:"คพ.365",note:"คพ.365 กระบวนการและไปป์ไลน์เดฟออปส์ · กำลังเรียน",
+   alias:"เอกสารหลักสูตรเขียนว่า “การควบคุมเวอร์ชันของโค้ดด้วยกิท” — ทับศัพท์ไทย ค้นคำว่า Git ไม่เจอ",
+   src:"คพ.365 หน้า 74 · ฉบับอังกฤษเขียน code version control/git"},
+ "Docker":{st:"hidden",code:"คพ.365",note:"คพ.365 กระบวนการและไปป์ไลน์เดฟออปส์ · กำลังเรียน",
+   alias:"เอกสารหลักสูตรเขียนว่า “คอนเทนเนอร์” — ชื่อหมวดหมู่ ไม่ใช่ชื่อผลิตภัณฑ์ ค้นคำว่า Docker ไม่เจอ",
+   src:"คพ.365 หน้า 74 · ฉบับอังกฤษเขียน container"},
+ "CI/CD":{st:"hidden",code:"คพ.365",note:"คพ.365 กระบวนการและไปป์ไลน์เดฟออปส์ · กำลังเรียน",
+   alias:"เอกสารหลักสูตรเขียนว่า “การสร้างซีไอซีดีไปป์ไลน์” — ทับศัพท์ไทย ค้นคำว่า CI/CD ไม่เจอ",
+   src:"คพ.365 หน้า 74 · ฉบับอังกฤษเขียน CI/CD pipeline"},
+
+ /* ---- กำลังเรียน / ได้มาบางส่วน ---- */
+ "Unit testing":{st:"progress",code:"คพ.261",note:"คพ.261 วิศวกรรมซอฟต์แวร์เบื้องต้น · กำลังเรียน"},
+ "Data warehouse concepts":{st:"progress",code:"คพ.251",partial:true,note:"คพ.251 ครอบคลุมบางส่วน"},
+
+ /* ---- มีวิชาให้ลงในหลักสูตร ---- */
+ "Cloud (AWS / GCP)":{st:"available",code:"คพ.361",cname:"สถาปัตยกรรมซอฟต์แวร์บนคลาวด์",term:"เทอม 2",note:"คพ.361 สถาปัตยกรรมซอฟต์แวร์บนคลาวด์ · เปิดเทอม 2"},
+ "Apache Spark":{st:"available",code:"คพ.341",cname:"วิศวกรรมข้อมูลขนาดใหญ่",term:"เทอม 2",note:"คพ.341 วิศวกรรมข้อมูลขนาดใหญ่ · เปิดเทอม 2"},
+ "ETL / data pipeline":{st:"available",code:"คพ.341",cname:"วิศวกรรมข้อมูลขนาดใหญ่",term:"เทอม 2",note:"คพ.341 วิศวกรรมข้อมูลขนาดใหญ่ · เปิดเทอม 2"},
+ "Data cleaning / wrangling":{st:"available",code:"คพ.341",cname:"วิศวกรรมข้อมูลขนาดใหญ่",term:"เทอม 2",note:"คพ.341 วิศวกรรมข้อมูลขนาดใหญ่ · เปิดเทอม 2"},
+ "การนำเสนอข้อมูลด้วยภาพ":{st:"available",code:"คพ.246",cname:"การแสดงข้อมูล",term:"เทอม 2",note:"คพ.246 การแสดงข้อมูล · เปิดเทอม 2"},
+ "Machine learning พื้นฐาน":{st:"available",code:"คพ.372",cname:"การเรียนรู้ของเครื่อง",term:"เทอม 2",note:"คพ.372 การเรียนรู้ของเครื่อง · เปิดเทอม 2"},
+ "Deep learning":{st:"available",code:"คพ.343",cname:"การเรียนรู้เชิงลึก",term:"เทอม 2",note:"คพ.343 การเรียนรู้เชิงลึก · เปิดเทอม 2"},
+ "Data modeling":{st:"available",code:"คพ.354",cname:"ระบบฐานข้อมูล 2",term:"เทอม 2",note:"คพ.354 ระบบฐานข้อมูล 2 · เปิดเทอม 2"},
+ "Linux / shell":{st:"available",code:"คพ.224",cname:"การดูแลและติดตามประสิทธิภาพระบบปฏิบัติการ",term:"เทอม 2",note:"คพ.224 Linux Administration · เปิดเทอม 2"},
+
+ /* ---- ไม่มีวิชาสอนจริง (ตรวจแล้วในเอกสาร 162 หน้า) ---- */
+ "Java / Spring Boot":{st:"none",kind:"course",note:"หลักสูตรสอน OOP แต่ไม่สอนเฟรมเวิร์กนี้",
+   alias:"ค้นคำว่า “Spring” ในเอกสารหลักสูตรทั้งฉบับ = พบ 0 ครั้ง · คำว่า “Java” พบ 1 ครั้ง อยู่ในคำว่า JavaScript",
+   proof:'ประกาศเขียนว่า "เคยใช้ Spring Boot ในโปรเจกต์จริง" ไม่ใช่ "จบสาย Java" — หลักสูตรให้พื้น OOP มาแล้ว เหลือแค่เฟรมเวิร์ก',
+   act:"เขียน REST API ตัวที่เคยทำในวิชา คพ.100 ใหม่ด้วย Spring Boot ให้จบทั้งตัว",time:"ประมาณ 1–2 สุดสัปดาห์ · ได้ repo เป็นหลักฐาน"},
+ "Kubernetes":{st:"none",kind:"course",note:"ไม่มีวิชาไหนในหลักสูตรสอน",
+   alias:"ค้นคำว่า “Kubernetes” ในเอกสารหลักสูตร = พบ 0 ครั้ง"},
+ "Terraform / IaC":{st:"none",kind:"course",note:"ไม่มีวิชาไหนในหลักสูตรสอน"},
+ "Apache Kafka":{st:"none",kind:"course",note:"ไม่มีวิชาไหนในหลักสูตรสอน"},
+ "Message queue (Kafka / RabbitMQ)":{st:"none",kind:"course",note:"คพ.366 กล่าวถึงคิวข้อความ แต่ไม่ระบุเครื่องมือ",
+   alias:"เอกสารเขียนว่า “สถาปัตยกรรมแบบแยกส่วนด้วยการใช้คิวข้อความ” — ไม่มีชื่อผลิตภัณฑ์"},
+
+ /* ---- ต้องได้จากการทำงานจริงเท่านั้น ---- */
+ "สื่อสารกับ stakeholder":{st:"none",kind:"work",note:"ได้จากการทำงานจริงเท่านั้น",
+   route:"ฝึกงาน ปี 3 หรือรับงานที่มีลูกค้าจริง"},
+ "Requirements gathering":{st:"none",kind:"work",note:"ได้จากการทำงานจริงเท่านั้น",
+   route:"รับงาน freelance หรือทำโปรเจกต์ให้หน่วยงานจริงในมหาวิทยาลัย"},
+ "อ่านและ implement งานวิจัย":{st:"none",kind:"work",note:"ได้จากโครงงานหรือแล็บวิจัย",
+   route:"ขอเข้าแล็บอาจารย์ หรือทำโปรเจกต์ปี 4 สายนี้"},
+ "Cost estimation / TCO":{st:"none",kind:"work",note:"ได้จากการทำงานจริงเท่านั้น",
+   route:"ต้องเคยเสนอราคาให้ลูกค้าจริง"}
+};
+
+/* ใบรายงานผลของผู้เรียน — ลำดับเวลาจริงของนักศึกษา ปี 3 เทอม 1 */
+const COURSES={
+ "คพ.103":{name:"การโปรแกรมคอมพิวเตอร์เบื้องต้น · Introduction to Computer Programming",when:"ปี 1 · เทอม 1",ord:11},
+ "คพ.100":{name:"การพัฒนาเว็บแอปพลิเคชันเบื้องต้น · Basic Web Development",when:"ปี 1 · เทอม 2",ord:12},
+ "คพ.111":{name:"แนวคิดเชิงวัตถุ · Object-Oriented Concepts",when:"ปี 1 · เทอม 2",ord:12},
+ "คพ.216":{name:"โครงสร้างข้อมูลและขั้นตอนวิธี · Data Structures and Algorithms",when:"ปี 2 · เทอม 1",ord:21},
+ "คพ.240":{name:"หลักการวิทยาการข้อมูล · Principles of Data Science",when:"ปี 2 · เทอม 1",ord:21},
+ "คพ.251":{name:"ระบบฐานข้อมูล 1 · Database Systems 1",when:"ปี 2 · เทอม 2",ord:22},
+ "คพ.234":{name:"เครือข่ายคอมพิวเตอร์และความปลอดภัยทางไซเบอร์ · Computer Network and Cyber-Security",when:"ปี 2 · เทอม 2",ord:22},
+ "คพ.232":{name:"เทคโนโลยีกลุ่มเมฆเบื้องต้น · Introduction to Cloud Computing",when:"ปี 2 · เทอม 2",ord:22},
+ "คพ.261":{name:"วิศวกรรมซอฟต์แวร์เบื้องต้น · Introduction to Software Engineering",when:"ปี 3 · เทอม 1 · กำลังเรียน",ord:31},
+ "คพ.365":{name:"กระบวนการและไปป์ไลน์เดฟออปส์ · DevOps Pipelines and Processes",when:"ปี 3 · เทอม 1 · กำลังเรียน",ord:31},
+ "คพ.262":{name:"การทดสอบซอฟต์แวร์เบื้องต้น · Introduction to Software Testing",when:"ปี 3 · เทอม 2",ord:32},
+ "คพ.224":{name:"การดูแลและติดตามประสิทธิภาพระบบปฏิบัติการ · Linux Administration and Performance Monitoring",when:"ปี 3 · เทอม 2",ord:32},
+ "คพ.341":{name:"วิศวกรรมข้อมูลขนาดใหญ่ · Big Data Engineering",when:"ปี 3 · เทอม 2",ord:32},
+ "คพ.347":{name:"คลังข้อมูลและอัจฉริยะทางธุรกิจ · Data Warehousing and Business Intelligence",when:"ปี 3 · เทอม 2",ord:32},
+ "คพ.354":{name:"ระบบฐานข้อมูล 2 · Database Systems 2",when:"ปี 3 · เทอม 2",ord:32},
+ "คพ.246":{name:"การแสดงข้อมูล · Data Visualization",when:"ปี 3 · เทอม 2",ord:32},
+ "คพ.361":{name:"สถาปัตยกรรมซอฟต์แวร์บนคลาวด์ · Cloud-Based Software Architecting",when:"ปี 3 · เทอม 2",ord:32},
+ "คพ.372":{name:"การเรียนรู้ของเครื่อง · Machine Learning",when:"ปี 3 · เทอม 2",ord:32},
+ "คพ.343":{name:"การเรียนรู้เชิงลึก · Applied Deep Learning",when:"ปี 4 · เทอม 1",ord:41},
+ "คพ.367":{name:"แนวคิดการพัฒนาเว็บบริการ · Web Service Development Concepts",when:"ปี 3 · เทอม 2",ord:32}
+};
+
+/* ============================================================
+   roles + per-role demand (junior / senior)
+   ============================================================ */
+const ROLES=[
+ {id:"de",name:"Data Engineer",posts:480,jrPosts:214,cov:52,fit:1},
+ {id:"be",name:"Software Engineer (Backend)",posts:1240,jrPosts:612,cov:61,fit:2},
+ {id:"da",name:"Data Analyst",posts:610,jrPosts:341,cov:58,fit:3},
+ {id:"ml",name:"ML Engineer",posts:210,jrPosts:74,cov:34,fit:4},
+ {id:"do",name:"DevOps / SRE",posts:390,jrPosts:118,cov:29,fit:5},
+ {id:"sa",name:"Solutions Architect",posts:145,jrPosts:12,cov:22,fit:6}
+];
+
+const DEMAND={
+ de:{
+  jr:[["SQL",188],["Python",174],["Cloud (AWS / GCP)",106],
+      ["Docker",86],["ETL / data pipeline",85],["Git / version control",73],
+      ["Data warehouse concepts",59],["Apache Spark",54],["สื่อสารกับ stakeholder",53],
+      ["Linux / shell",46]],
+  sr:[["System / pipeline architecture",218],["Apache Kafka",147],["Cloud cost optimisation",125],
+      ["Cloud (AWS / GCP)",121],["นำทีม / mentoring",107],["Data governance",79],
+      ["SQL",72],["Terraform / IaC",60]]
+ },
+ be:{
+  jr:[["Git / version control",551],["REST API",529],["SQL",478],
+      ["Python",347],["Java / Spring Boot",317],["Docker",292],
+      ["OOP / design patterns",269],["Unit testing",232],["Linux / shell",216],
+      ["CI/CD",196],["Cloud (AWS / GCP)",166],["สื่อสารกับ stakeholder",133]],
+  sr:[["System / pipeline architecture",502],["Microservices",383],["Kubernetes",351],
+      ["นำทีม / mentoring",332],["Cloud (AWS / GCP)",312],["Performance tuning / scaling",265],
+      ["Message queue (Kafka / RabbitMQ)",216],["Security / OWASP",167]]
+ },
+ da:{
+  jr:[["SQL",300],["Excel ขั้นสูง",251],["Power BI / Tableau",221],
+      ["Python",172],["สื่อสารกับ stakeholder",161],["สถิติเชิงพรรณนา",137],
+      ["การนำเสนอข้อมูลด้วยภาพ",119],["แปลโจทย์ธุรกิจเป็นคำถามเชิงข้อมูล",105],["Data cleaning / wrangling",95],
+      ["Google Analytics",62]],
+  sr:[["แปลโจทย์ธุรกิจเป็นคำถามเชิงข้อมูล",229],["A/B testing / การออกแบบการทดลอง",185],["Data modeling",165],
+      ["นำทีม / mentoring",148],["dbt / analytics engineering",107],["SQL",97],
+      ["Data governance",80]]
+ },
+ ml:{
+  jr:[["Python",67],["Machine learning พื้นฐาน",59],["SQL",47],
+      ["PyTorch / TensorFlow",43],["Docker",38],["คณิตศาสตร์ / สถิติ",35],
+      ["Cloud (AWS / GCP)",31],["Deep learning",28],["Git / version control",26],
+      ["อ่านและ implement งานวิจัย",21]],
+  sr:[["MLOps / model deployment",109],["System / pipeline architecture",97],["Feature store / data pipeline",77],
+      ["Model monitoring / drift",72],["นำทีม / mentoring",59],["Distributed training",48],
+      ["Cloud cost optimisation",38]]
+ },
+ do:{
+  jr:[["Linux / shell",109],["Docker",98],["CI/CD",91],
+      ["Kubernetes",75],["Cloud (AWS / GCP)",71],["Git / version control",64],
+      ["Networking พื้นฐาน",54],["Terraform / IaC",47],["Monitoring / observability",43],
+      ["on-call / incident response",40],["Python / scripting",37]],
+  sr:[["System / pipeline architecture",212],["on-call / incident response",181],["Kubernetes",165],
+      ["Cloud cost optimisation",140],["Security / compliance",119],["นำทีม / mentoring",96],
+      ["Terraform / IaC",85]]
+ },
+ sa:{
+  jr:[],  // below the 30-posting floor — see §9 "false certainty" guardrail,
+  sr:[["System / solution architecture",113],["Cloud (AWS / GCP)",102],["คุยกับลูกค้า / requirement gathering",90],
+      ["Microservices / integration",75],["Security / compliance",66],["นำทีม / mentoring",59],
+      ["Cost estimation / TCO",35]]
+ }
+};
+
+const STATE={
+ covered:{g:"g-covered",t:"เรียนแล้ว"},
+ hidden:{g:"g-hidden",t:"เรียนแล้ว — แต่เอกสารใช้คำอื่น"},
+ progress:{g:"g-progress",t:"กำลังเรียน"},
+ available:{g:"g-available",t:"มีวิชาให้ลง"},
+ none:{g:"g-none",t:"ไม่มีวิชาสอน"}
+};
+
+const MIN_POSTS=30;
+
+/* ------------------------------------------------------------
+   ทุกเปอร์เซ็นต์ในแอปมาจากฟังก์ชันนี้ที่เดียว ถ่วงน้ำหนักด้วยจำนวน
+   ประกาศงานที่ระบุทักษะนั้น ไม่ใช่นับจำนวนทักษะแบบเท่ากันหมด
+   ------------------------------------------------------------ */
+function route(roleId){
+  const r=ROLES.find(x=>x.id===roleId);
+  const jr=(DEMAND[roleId]||{}).jr||[];
+  if(!jr.length) return null;
+  const tot=jr.reduce((a,[,n])=>a+n,0), denom=r.jrPosts;
+  const meta=k=>SK[k]||{st:"none",kind:"course",note:"ไม่มีวิชาไหนในหลักสูตรสอน"};
+  const done =jr.filter(([k])=>meta(k).st==="covered"||meta(k).st==="hidden");
+  const hid  =jr.filter(([k])=>meta(k).st==="hidden");
+  const now  =jr.filter(([k])=>meta(k).st==="progress");
+  const next =jr.filter(([k])=>meta(k).st==="available");
+  const outAll=jr.filter(([k,n])=>meta(k).kind==="course"&&n/denom>=.25);
+  const out  =outAll.slice(0,3);
+  const more =outAll.slice(3);                                  // สูงกว่าเกณฑ์ แต่อยู่นอก 3 อันดับที่แสดง
+  const opt  =jr.filter(([k,n])=>meta(k).kind==="course"&&n/denom<.25);   // ต่ำกว่าเกณฑ์จริง
+  const stuck=jr.filter(([k])=>meta(k).kind==="work");
+  const sum=a=>a.reduce((x,[,n])=>x+n,0);
+  const seg={done:sum(done),now:sum(now),next:sum(next),out:sum(out),opt:sum(more)+sum(opt),stuck:sum(stuck)};
+  const keys=["done","now","next","out","opt","stuck"];
+  const raw=keys.map(k=>seg[k]/tot*100), fl=raw.map(Math.floor);
+  const P={}; keys.forEach((k,i)=>P[k]=fl[i]);
+  raw.map((v,i)=>[v-fl[i],i]).sort((a,b)=>b[0]-a[0])
+     .slice(0,100-fl.reduce((a,b)=>a+b,0)).forEach(([,i])=>P[keys[i]]++);
+  return {tot,denom,done,hid,now,next,out,more,opt,stuck,seg,P,pct:n=>Math.round(n/tot*100)};
+}
+ROLES.forEach(r=>{const R=route(r.id); r.cov=R?R.P.done+R.P.now:null;});
+
+/* sample postings for the evidence drawer */
+const POSTS={
+ sql:[
+  {co:"บริษัทค้าปลีกออนไลน์ (สมุทรปราการ)",meta:"โพสต์ 12 วันที่แล้ว · เงินเดือน 35–50K",q:'ดูแลระบบข้อมูลของทีม analytics ผู้สมัครควร<mark>ใช้ SQL ได้คล่อง</mark> และเคยทำงานกับข้อมูลขนาดใหญ่'},
+  {co:"ธนาคารพาณิชย์ (กรุงเทพฯ)",meta:"โพสต์ 4 วันที่แล้ว · เงินเดือนไม่ระบุ",q:'รับผิดชอบการจัดเตรียมข้อมูลสำหรับรายงานผู้บริหาร <mark>มีประสบการณ์เขียน query</mark> อย่างน้อย 1 ปี'},
+  {co:"Logistics tech startup (นนทบุรี)",meta:"โพสต์ 21 วันที่แล้ว · เงินเดือน 30–45K",q:'ยินดีรับนักศึกษาจบใหม่ ขอให้<mark>พื้นฐานฐานข้อมูลแน่น</mark> และพร้อมเรียนรู้เครื่องมือใหม่'}
+ ],
+ java:[
+  {co:"บริษัทประกันชีวิต (กรุงเทพฯ)",meta:"โพสต์ 7 วันที่แล้ว · เงินเดือน 40–65K",q:'ดูแลระบบหลังบ้านของงานกรมธรรม์ <mark>ผู้สมัครควรเคยใช้ Spring Boot</mark> ในโปรเจกต์จริง'},
+  {co:"ผู้ให้บริการระบบธนาคาร (กรุงเทพฯ)",meta:"โพสต์ 11 วันที่แล้ว · เงินเดือน 45–70K",q:'พัฒนา service ฝั่ง backend <mark>เขียน Java ได้คล่อง</mark> และเข้าใจหลัก OOP เป็นอย่างดี'},
+  {co:"บริษัทซอฟต์แวร์โลจิสติกส์ (สมุทรปราการ)",meta:"โพสต์ 3 วันที่แล้ว · เงินเดือน 32–48K",q:'ยินดีรับนักศึกษาจบใหม่ <mark>มีพื้นฐาน Java หรือเคยลอง Spring framework</mark> จะพิจารณาเป็นพิเศษ'}
+ ],
+ git:[
+  {co:"บริษัทพัฒนาซอฟต์แวร์ (กรุงเทพฯ)",meta:"โพสต์ 5 วันที่แล้ว · เงินเดือน 35–55K",q:'ทำงานเป็นทีม 6 คน <mark>ใช้ Git ร่วมกับทีมได้</mark> เข้าใจการแตก branch และ review code'},
+  {co:"Health tech startup (กรุงเทพฯ)",meta:"โพสต์ 13 วันที่แล้ว · เงินเดือน 30–50K",q:'<mark>คุ้นเคยกับ version control</mark> และการทำงานแบบ agile'},
+  {co:"บริษัทที่ปรึกษาไอที (ชลบุรี)",meta:"โพสต์ 9 วันที่แล้ว · เงินเดือนไม่ระบุ",q:'รับผิดชอบงานพัฒนาร่วมกับทีมต่างประเทศ <mark>เคยทำงานบน Git flow</mark> มาก่อน'}
+ ],
+ restapi:[
+  {co:"E-commerce platform (กรุงเทพฯ)",meta:"โพสต์ 2 วันที่แล้ว · เงินเดือน 38–58K",q:'<mark>ออกแบบและพัฒนา REST API</mark> สำหรับแอปมือถือและเว็บ'},
+  {co:"บริษัทประกันภัย (นนทบุรี)",meta:"โพสต์ 16 วันที่แล้ว · เงินเดือน 35–52K",q:'<mark>เขียน API เชื่อมต่อระบบภายใน</mark> และดูแลเอกสาร API ให้เป็นปัจจุบัน'},
+  {co:"Food delivery (กรุงเทพฯ)",meta:"โพสต์ 6 วันที่แล้ว · เงินเดือน 40–60K",q:'พัฒนา web service รองรับผู้ใช้จำนวนมาก <mark>เข้าใจหลักการออกแบบ API</mark>'}
+ ],
+ python:[
+  {co:"บริษัทวิเคราะห์ข้อมูล (กรุงเทพฯ)",meta:"โพสต์ 4 วันที่แล้ว · เงินเดือน 35–55K",q:'<mark>เขียน Python ได้</mark> สำหรับงานประมวลผลข้อมูลและงานอัตโนมัติ'},
+  {co:"โรงงานผลิตชิ้นส่วน (ระยอง)",meta:"โพสต์ 18 วันที่แล้ว · เงินเดือน 30–45K",q:'ทำระบบเก็บข้อมูลสายการผลิต <mark>ใช้ Python เขียนสคริปต์</mark> ได้'},
+  {co:"Insurtech (กรุงเทพฯ)",meta:"โพสต์ 8 วันที่แล้ว · เงินเดือน 42–62K",q:'<mark>มีประสบการณ์ Python</mark> อย่างน้อย 1 ปี หรือมีโปรเจกต์ที่แสดงได้'}
+ ],
+ cicd:[
+  {co:"บริษัทซอฟต์แวร์องค์กร (กรุงเทพฯ)",meta:"โพสต์ 10 วันที่แล้ว · เงินเดือน 45–68K",q:'<mark>เคยตั้ง CI/CD pipeline</mark> ให้รัน test และ deploy อัตโนมัติ'},
+  {co:"Mobile app studio (เชียงใหม่)",meta:"โพสต์ 14 วันที่แล้ว · เงินเดือน 35–55K",q:'<mark>คุ้นเคยกับ GitHub Actions หรือ GitLab CI</mark> จะได้เปรียบ'},
+  {co:"บริษัทค้าปลีก (กรุงเทพฯ)",meta:"โพสต์ 1 วันที่แล้ว · เงินเดือน 40–60K",q:'ปรับปรุงกระบวนการปล่อยระบบ <mark>เข้าใจแนวคิด continuous integration</mark>'}
+ ],
+ docker:[
+  {co:"Fintech (กรุงเทพฯ)",meta:"โพสต์ 6 วันที่แล้ว · เงินเดือน 45–70K",q:'ทีมทำงานบน microservices ผู้สมัครควร<mark>มีประสบการณ์ใช้ Docker</mark> และเข้าใจ CI/CD เบื้องต้น'},
+  {co:"บริษัทซอฟต์แวร์เพื่อการแพทย์",meta:"โพสต์ 15 วันที่แล้ว · เงินเดือน 40–60K",q:'พัฒนาและดูแล data service <mark>คุ้นเคยกับ container</mark> จะพิจารณาเป็นพิเศษ'},
+  {co:"E-commerce platform (ชลบุรี)",meta:"โพสต์ 2 วันที่แล้ว · เงินเดือน 38–55K",q:'ต้องการผู้ที่<mark>เคยใช้งาน Docker / Kubernetes มาก่อน</mark> ไม่จำเป็นต้องมีใบรับรอง'}
+ ],
+ linux:[
+  {co:"ผู้ให้บริการคลาวด์ในประเทศ (กรุงเทพฯ)",meta:"โพสต์ 8 วันที่แล้ว · เงินเดือน 40–65K",q:'ดูแลเซิร์ฟเวอร์ของลูกค้า ต้อง<mark>ใช้งาน Linux command line ได้</mark> และเขียน shell script พื้นฐานเป็น'},
+  {co:"บริษัทเกม (กรุงเทพฯ)",meta:"โพสต์ 19 วันที่แล้ว · เงินเดือน 35–55K",q:'ทำงานร่วมกับทีม backend <mark>คุ้นเคยกับสภาพแวดล้อม Unix/Linux</mark> จะได้เปรียบ'},
+  {co:"บริษัทที่ปรึกษาไอที (นนทบุรี)",meta:"โพสต์ 3 วันที่แล้ว · เงินเดือน 30–48K",q:'ติดตั้งและดูแลระบบ <mark>ประสบการณ์ Linux อย่างน้อย 1 ปี</mark> หรือมีโปรเจกต์ที่แสดงได้'}
+ ],
+ stakeholder:[
+  {co:"บริษัทประกันภัย (กรุงเทพฯ)",meta:"โพสต์ 9 วันที่แล้ว · เงินเดือน 38–58K",q:'ทำงานใกล้ชิดกับทีมธุรกิจ ต้อง<mark>สื่อสารผลการวิเคราะห์ให้ผู้ที่ไม่ใช่สายเทคนิคเข้าใจได้</mark>'},
+  {co:"กลุ่มธุรกิจค้าปลีก (กรุงเทพฯ)",meta:"โพสต์ 14 วันที่แล้ว · เงินเดือนไม่ระบุ",q:'<mark>ประสานงานกับ stakeholder หลายฝ่าย</mark> เพื่อกำหนดขอบเขตของรายงาน'},
+  {co:"โรงพยาบาลเอกชน (ปทุมธานี)",meta:"โพสต์ 5 วันที่แล้ว · เงินเดือน 32–46K",q:'นำเสนอข้อมูลต่อผู้บริหาร <mark>มีทักษะการนำเสนอและอธิบายเชิงธุรกิจ</mark>'}
+ ]
+};
+/* จับคู่ทักษะกับชุดประกาศตัวอย่าง — ถ้าไม่มีคู่ที่ตรง คืน null แล้วไปแสดงคำปฏิเสธ
+   ห้ามคืนชุด default เพราะจะได้ quote ของทักษะอื่นมาแสดงผิด (บั๊กเดิม) */
+function postKeyFor(skill){
+  const s=skill.toLowerCase();
+  if(s.includes("docker")) return "docker";
+  if(s.includes("linux")||s.includes("shell")) return "linux";
+  if(skill.includes("stakeholder")) return "stakeholder";
+  if(s.includes("sql")||s.includes("database")) return "sql";
+  if(s.includes("java")||s.includes("spring")) return "java";
+  if(s.includes("git")||s.includes("version control")) return "git";
+  if(s.includes("rest")||s.includes("api")) return "restapi";
+  if(s.includes("python")) return "python";
+  if(s.includes("ci/cd")) return "cicd";
+  return null;
+}
+
+/* ============================================================
+   state
+   ============================================================ */
+let currentSort="fit", currentLevel="jr", currentRole="de";
+const $=id=>document.getElementById(id);
+const role=()=>ROLES.find(r=>r.id===currentRole);
+const rows=()=>(DEMAND[currentRole]||{})[currentLevel]||[];
+
+function tally(n,max){
+  const ticks=Math.max(2,Math.min(26,Math.round(n/Math.max(1,max/26))));
+  let h="";
+  for(let i=0;i<ticks;i++) h+=`<i style="height:${7+Math.round((i/ticks)*11)}px"></i>`;
+  return h;
+}
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ---------- left column ---------- */
+function renderRoles(){
+  const list=[...ROLES].sort((a,b)=> currentSort==="fit" ? (b.cov??-1)-(a.cov??-1) : b.posts-a.posts);
+  $("listcount").textContent=`${list.length} ตำแหน่ง · เรียงตาม${currentSort==="fit"?"ความใกล้เคียง":"ความต้องการ"}`;
+  $("rolelist").innerHTML=list.map(r=>`
+    <li role="presentation"><button class="rolecard" role="option" data-role="${r.id}"
+        aria-selected="${r.id===currentRole?"true":"false"}">
+      <span class="rolename">${esc(r.name)}</span>
+      <span class="rolemeta"><span class="mono">${r.posts.toLocaleString()}</span> ประกาศงาน · <span class="mono">${r.jrPosts}</span> ระดับ junior</span>
+      ${r.cov===null?`<span class="covbar"><span class="covword">ข้อมูลระดับ junior ไม่พอประเมิน</span></span>`:`
+      <span class="covbar">
+        <span class="covtrack"><span class="covfill" style="width:${r.cov}%"></span></span>
+        <span class="covnum">${r.cov}%</span><span class="covword">ครอบคลุม</span>
+      </span>`}
+    </button></li>`).join("");
+  document.querySelectorAll(".rolecard").forEach(b=>{
+    b.onclick=()=>selectRole(b.dataset.role);
+    b.onkeydown=e=>{
+      if(e.key!=="ArrowDown"&&e.key!=="ArrowUp") return;
+      e.preventDefault();
+      const all=[...document.querySelectorAll(".rolecard")];
+      const next=all[all.indexOf(b)+(e.key==="ArrowDown"?1:-1)];
+      if(next){next.focus();selectRole(next.dataset.role,false)}
+    };
+  });
+}
+
+function selectRole(id,scroll=true){
+  currentRole=id; currentLevel="jr";
+  $("lv-jr").ariaPressed="true"; $("lv-sr").ariaPressed="false";
+  document.querySelectorAll(".rolecard").forEach(b=>b.ariaSelected=(b.dataset.role===id)?"true":"false");
+  renderDetail();
+  $("split").classList.add("show-detail");            // narrow screens only
+  if(scroll){
+    $("pane-detail").scrollTop=0;
+    if(window.matchMedia("(max-width:900px)").matches) window.scrollTo({top:0,behavior:"instant"});
+  }
+}
+
+/* ---------- right column ---------- */
+function renderDetail(){
+  const r=role();
+  $("r-name").textContent=r.name;
+  $("r-sub").innerHTML=`<span class="mono">${r.posts.toLocaleString()}</span> ประกาศงาน · ${r.cov===null?"ยังประเมินความครอบคลุมไม่ได้":`ความครอบคลุมของคุณ <span class="mono">${r.cov}%</span>`}`;
+
+  const list=rows();
+  const denom=currentLevel==="jr"?r.jrPosts:(r.posts-r.jrPosts);
+
+  if(denom<MIN_POSTS||!list.length){
+    const nearby=ROLES.filter(x=>x.id!==r.id&&x.jrPosts>=MIN_POSTS).sort((a,b)=>a.fit-b.fit).slice(0,2);
+    $("skillzone").innerHTML=`
+      <div class="noev">
+        <div class="nn">${denom}</div>
+        <p><b>ประกาศระดับ junior เท่านั้น</b> — ต่ำกว่าเกณฑ์ขั้นต่ำ ${MIN_POSTS} ประกาศที่เราตั้งไว้
+        เราจึงไม่แสดงเปอร์เซ็นต์จากกลุ่มตัวอย่างขนาดนี้ เพราะตัวเลขจะดูแม่นยำเกินกว่าที่ข้อมูลรองรับ</p>
+        <p>ตำแหน่งนี้แทบไม่เปิดรับระดับเริ่มต้น กดดูระดับ <b>Senior</b> เพื่อเห็นว่าปลายทางต้องการอะไร</p>
+        <div class="nearby">ตำแหน่งใกล้เคียงที่มีข้อมูลพอให้อ้างอิง:<br>
+          ${nearby.map(x=>`<button class="jump" data-role="${x.id}">${esc(x.name)} · ${x.jrPosts} ประกาศ</button>`).join("")}
+        </div>
+      </div>`;
+    document.querySelectorAll(".jump").forEach(b=>b.onclick=()=>selectRole(b.dataset.role));
+    return;
+  }
+
+  const max=Math.max(...list.map(x=>x[1]));
+  $("skillzone").innerHTML=`
+    <div class="tblhead"><span>ทักษะ</span><span>ประกาศที่ต้องการ</span><span>สถานะของคุณ</span></div>
+    ${list.map(([k,n])=>{
+      const m=SK[k]||{st:"none",kind:"course",note:"ไม่มีวิชาไหนในหลักสูตรสอน"};
+      const st=STATE[m.st];
+      return `<button class="skillrow" data-sk="${esc(k)}" data-n="${n}">
+        <span class="sk">${esc(k)}</span>
+        <span class="sknote">${esc(m.note)}${m.alias?` <em class="aliaschip">เอกสารใช้คำอื่น</em>`:""}</span>
+        <span class="tallywrap"><span class="tally">${tally(n,max)}</span><span class="tallynum">${n}</span></span>
+        <span class="state"><i class="glyph ${st.g}"></i><span>${st.t}</span></span>
+      </button>`;
+    }).join("")}`;
+  document.querySelectorAll(".skillrow").forEach(b=>{
+    b.onclick=()=>openDrawer(b.dataset.sk,+b.dataset.n,denom);
+  });
+}
+
+/* ---------- plan: the whole route, start to finish ---------- */
+function courseGroups(pairs){
+  const g={};
+  pairs.forEach(([k,n])=>{
+    const c=(SK[k]||{}).code||"__";
+    (g[c]=g[c]||{code:c,skills:[],n:0});
+    g[c].skills.push([k,n]); g[c].n+=n;
+  });
+  return Object.values(g).sort((a,b)=>
+    ((COURSES[a.code]||{}).ord||99)-((COURSES[b.code]||{}).ord||99) || b.n-a.n);
+}
+
+function courseBlock(grp,tone){
+  const c=COURSES[grp.code]||{name:"นอกหลักสูตร",when:""};
+  return `<div class="crow ${tone}">
+    <div class="ctop">
+      <span class="code">${grp.code==="__"?"":grp.code}</span>
+      <span class="cname">${esc(c.name)}</span>
+      <span class="cwhen">${esc(c.when)}</span>
+    </div>
+    <div class="cskills">${grp.skills.map(([k,n])=>
+      `<button class="skchip" data-sk="${esc(k)}" data-n="${n}">${esc(k)} <span class="mono">${n}</span>${(SK[k]||{}).partial?`<span class="part">บางส่วน</span>`:""}</button>`
+    ).join("")}</div>
+  </div>`;
+}
+
+function renderPlan(){
+  const r=role(), R=route(r.id);
+  $("p-title").textContent=`เส้นทางสู่ ${r.name}`;
+
+  if(!R){
+    $("routemeter").innerHTML="";
+    $("planbody").innerHTML=`<p class="empty">ยังไม่มีประกาศระดับ junior มากพอสำหรับตำแหน่งนี้ เราจึงยังไม่สร้างเส้นทาง — เลือกตำแหน่งใกล้เคียงจากหน้าก่อนหน้า</p>`;
+    return;
+  }
+  const {P,pct}=R;
+  const reach={
+    done:P.done,
+    now:P.done+P.now,
+    next:P.done+P.now+P.next,
+    out:P.done+P.now+P.next+P.out
+  };
+
+  $("routemeter").innerHTML=`
+    <div class="meterwrap">
+      <div class="meterbar">
+        <span class="m m-done"  style="width:${P.done}%"></span>
+        <span class="m m-now"   style="width:${P.now}%"></span>
+        <span class="m m-next"  style="width:${P.next}%"></span>
+        <span class="m m-out"   style="width:${P.out}%"></span>
+        <span class="m m-opt"   style="width:${P.opt}%"></span>
+        <span class="m m-stuck" style="width:${P.stuck}%"></span>
+      </div>
+      <div class="meterkeys">
+        <span><i class="k m-done"></i>เรียนมาแล้ว ${P.done}%</span>
+        <span><i class="k m-now"></i>กำลังเรียน ${P.now}%</span>
+        <span><i class="k m-next"></i>เทอมหน้า ${P.next}%</span>
+        <span><i class="k m-out"></i>ทำเอง ${P.out}%</span>
+        <span><i class="k m-opt"></i>ยังไม่อยู่ในแผน ${P.opt}%</span>
+        <span><i class="k m-stuck"></i>ต้องได้จากงานจริง ${P.stuck}%</span>
+      </div>
+      <p class="meterline">วันนี้คุณอยู่ที่ <b class="mono">${reach.now}%</b> ของสิ่งที่ประกาศงานระดับ junior ตำแหน่งนี้ขอ ทำตามเส้นทางนี้จนครบจะถึง <b class="mono">${reach.out}%</b><br>
+      ที่เหลือแยกเป็นสองส่วน — <b class="mono">${P.opt}%</b> เป็นทักษะที่ปรากฏต่ำกว่าเกณฑ์ 25% เราจึงไม่ใส่ในแผน แต่ทำเพิ่มได้ถ้ามีเวลา และ <b class="mono">${P.stuck}%</b> ที่การเรียนไม่ช่วย ต้องได้จากการทำงานจริง</p>
+    </div>`;
+
+  const stage=(cls,label,reachPct,sub,body)=>`
+    <li class="stage ${cls}">
+      <span class="node"></span>
+      <div class="stagehead">
+        <h3>${label}</h3>
+        ${reachPct===null?"":`<span class="stagepct mono">ถึงตรงนี้ ${reachPct}%</span>`}
+      </div>
+      <p class="stagesub">${sub}</p>
+      ${body}
+    </li>`;
+
+  const doneG=courseGroups(R.done), nowG=courseGroups(R.now), nextG=courseGroups(R.next);
+
+  const s1=stage("s-done","เรียนมาแล้ว",reach.done,
+    doneG.length
+      ? "วิชาที่เรียนจบไปแล้วและตรงกับสิ่งที่ประกาศงานตำแหน่งนี้ขอ กดที่ทักษะเพื่อดูว่าประกาศไหนขอบ้าง"
+      : "ยังไม่มีวิชาที่เรียนจบแล้วตรงกับตำแหน่งนี้ — เส้นทางเริ่มจากศูนย์",
+    doneG.map(g=>courseBlock(g,"t-done")).join(""));
+
+  const s2=stage("s-now","กำลังเรียน / ได้มาบางส่วน",reach.now,
+    nowG.length
+      ? "วิชาที่เรียนอยู่เทอมนี้ จบแล้วนับเป็นของคุณ · ส่วนที่ทำเครื่องหมาย บางส่วน คือวิชาที่เรียนจบแล้วแต่ครอบคลุมทักษะนั้นไม่เต็ม"
+      : "เทอมนี้ไม่มีวิชาที่เพิ่มความครอบคลุมของตำแหน่งนี้",
+    nowG.map(g=>courseBlock(g,"t-now")).join(""));
+
+  const s3=stage("s-next","ลงทะเบียนเทอมหน้า",reach.next,
+    nextG.length
+      ? "จุดที่คุณยังตัดสินใจได้ เรียงจากจำนวนประกาศที่ปิดได้ต่อหน่วยกิต"
+      : "ไม่มีวิชาในหลักสูตรที่ปิดช่องว่างของตำแหน่งนี้ได้ — ข้ามไปสองกลุ่มถัดไป",
+    nextG.slice(0,4).map(g=>{
+      const c=COURSES[g.code]||{}, top=g.skills[0];
+      return `<div class="item">
+        <div class="itemtop"><span class="code">${g.code}</span><span class="itemname">${esc(c.name||"")}</span><span class="chip">3 หน่วยกิต · ${esc(c.when||"")}</span></div>
+        <p>ปิดช่องว่าง: ${g.skills.map(([k])=>esc(k)).join(" · ")}</p>
+        <div class="why">เพิ่มความครอบคลุมอีก <span class="mono">${pct(g.n)}%</span> — คิดจาก <span class="mono">${g.n}</span> ครั้งที่ประกาศระดับ junior ระบุทักษะกลุ่มนี้</div>
+        <button class="evlink" data-sk="${esc(top[0])}" data-n="${top[1]}">ดูประกาศงานที่ระบุ ${esc(top[0])}</button>
+      </div>`;
+    }).join(""));
+
+  const s4=stage("s-out","นอกหลักสูตร · ทำเองได้",reach.out,
+    R.out.length
+      ? "ไม่มีวิชาไหนสอน แต่ยังปิดได้ก่อนจบ ถ้าลงมือทำเอง"
+      : "ไม่มีทักษะนอกหลักสูตรที่ปรากฏถึง 25% ของประกาศ",
+    R.out.map(([k,n])=>{
+      const m=SK[k];
+      return `<div class="item alert">
+        <div class="itemtop"><span class="itemname">${esc(k)}</span><span class="chip">${Math.round(n/R.denom*100)}% ของประกาศ</span></div>
+        <div class="why">${esc(m.proof||"ประกาศระบุทักษะนี้บ่อย แต่ไม่มีรายวิชาไหนในหลักสูตรครอบคลุม")}</div>
+        ${m.act?`<div class="act"><b>ทำ:</b><span>${esc(m.act)}</span></div>`:""}
+        ${m.time?`<div class="act"><b>ใช้เวลา:</b><span>${esc(m.time)}</span></div>`:""}
+        <button class="evlink" data-sk="${esc(k)}" data-n="${n}">ดูประกาศงาน ${n} รายการ</button>
+      </div>`;
+    }).join("")
+    +(R.more.length?`<p class="optnote">อยู่นอก 3 อันดับแรกที่แสดง แต่ยังสูงกว่าเกณฑ์ 25% — ทำได้เองเหมือนกัน:
+       ${R.more.map(([k,n])=>`<button class="skchip quiet" data-sk="${esc(k)}" data-n="${n}">${esc(k)} <span class="mono">${Math.round(n/R.denom*100)}%</span></button>`).join("")}</p>`:"")
+    +(R.opt.length?`<p class="optnote">ยังไม่อยู่ในแผน เพราะปรากฏต่ำกว่า 25% ของประกาศ:
+       ${R.opt.map(([k,n])=>`<button class="skchip quiet" data-sk="${esc(k)}" data-n="${n}">${esc(k)} <span class="mono">${n}</span></button>`).join("")}</p>`:""));
+
+  const s5=stage("s-stuck","ปิดไม่ได้ก่อนเรียนจบ",null,
+    R.stuck.length
+      ? `<b class="mono">${P.stuck}%</b> สุดท้ายที่การเรียนเพิ่มไม่ช่วย — ต้องได้จากการอยู่ในงานจริงเท่านั้น`
+      : "ทักษะทั้งหมดของตำแหน่งนี้ปิดได้ก่อนจบ ซึ่งพบไม่บ่อย",
+    R.stuck.map(([k,n])=>{
+      const m=SK[k];
+      return `<div class="item hard">
+        <div class="itemtop"><span class="itemname">${esc(k)}</span><span class="chip">${Math.round(n/R.denom*100)}% ของประกาศ</span></div>
+        <div class="why">${esc(m.note)}</div>
+        <div class="act"><b>เส้นทางจริง:</b><span>${esc(m.route||"ต้องได้จากการอยู่ในสถานการณ์ทำงานจริง")}</span></div>
+      </div>`;
+    }).join(""));
+
+  $("planbody").innerHTML=`<ol class="route">${s1}${s2}${s3}${s4}${s5}</ol>`;
+
+  document.querySelectorAll("#planbody .evlink, #planbody .skchip").forEach(b=>{
+    b.onclick=()=>openDrawer(b.dataset.sk,+b.dataset.n,R.denom);
+  });
+}
+
+/* ---------- screens + drawer ---------- */
+function show(id){
+  ["s-browse","s-plan"].forEach(s=>$(s).classList.toggle("hidden",s!==id));
+  window.scrollTo({top:0,behavior:"instant"});
+}
+
+function openDrawer(skill,n,denom){
+  $("d-sk").textContent=skill;
+  $("d-meta").textContent=`${n} จาก ${denom} ประกาศ · ${Math.round(n/denom*100)}% · ${role().name}`;
+  const key=postKeyFor(skill);
+  const posts=key?POSTS[key]:null;
+  const _m=SK[skill];
+  const _alias=_m&&_m.alias?`<div class="aliasbox"><b>ฝั่งหลักสูตรเขียนคนละคำ</b><br>${esc(_m.alias)}${_m.src?`<br><span style="font-size:11.5px;opacity:.8">ที่มา: ${esc(_m.src)}</span>`:""}</div>`:"";
+  if(!posts){
+    $("d-body").innerHTML= _alias +
+      `<div class="dnone">เดโมนี้ยังไม่ได้เตรียมตัวอย่างประกาศของทักษะนี้<br>
+        <span>เราเลือกไม่แสดงข้อความของทักษะอื่นมาแทน — ในระบบจริงทุกทักษะจะมีประกาศต้นทางของตัวเอง</span></div>`;
+  }else{
+    $("d-body").innerHTML= _alias + posts.map(p=>`
+      <div class="post">
+        <div class="postco">${p.co}</div>
+        <div class="postmeta">${p.meta}</div>
+        <div class="postq">${p.q}</div>
+      </div>`).join("")+
+      `<div class="dnote">แสดง 3 จาก ${n} ประกาศ · ในระบบจริงทุกข้อความจะยกมาจากประกาศต้นทางโดยไม่เขียนใหม่ — ตัวอย่างในเดโมนี้เป็นข้อความจำลอง</div>`;
+  }
+  $("drawer").classList.add("open"); $("scrim").classList.add("open");
+  $("dclose").focus();
+}
+function closeDrawer(){
+  $("drawer").classList.remove("open"); $("scrim").classList.remove("open");
+}
+
+/* ---------- wiring ---------- */
+$("sort-fit").onclick=()=>{currentSort="fit";$("sort-fit").ariaPressed="true";$("sort-dem").ariaPressed="false";renderRoles()};
+$("sort-dem").onclick=()=>{currentSort="dem";$("sort-dem").ariaPressed="true";$("sort-fit").ariaPressed="false";renderRoles()};
+$("lv-jr").onclick=()=>{currentLevel="jr";$("lv-jr").ariaPressed="true";$("lv-sr").ariaPressed="false";renderDetail()};
+$("lv-sr").onclick=()=>{currentLevel="sr";$("lv-sr").ariaPressed="true";$("lv-jr").ariaPressed="false";renderDetail()};
+$("detail-back").onclick=()=>$("split").classList.remove("show-detail");
+$("to-plan").onclick=()=>{renderPlan();show("s-plan")};
+$("back-role").onclick=()=>show("s-browse");
+$("dclose").onclick=closeDrawer;
+$("scrim").onclick=closeDrawer;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
+
+currentRole=[...ROLES].sort((a,b)=>(b.cov??-1)-(a.cov??-1))[0].id;
+renderRoles(); renderDetail();
+</script>
+</body>
+</html>
